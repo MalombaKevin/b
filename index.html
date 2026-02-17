@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Malombaverse</title>
+    <style>
+        /* --- RESET & BASIC SETUP --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #050510;
+            color: white;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- UNIVERSE BACKGROUND --- */
+        .space-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            overflow: hidden;
+        }
+
+        .space-bg::after {
+            content: "";
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 130px 80px, #fff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: spaceScroll 120s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes spaceScroll {
+            from { transform: translateY(0); }
+            to { transform: translateY(-200px); }
+        }
+
+        /* --- CONTAINER --- */
+        .universe-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        /* --- ORBIT SYSTEM --- */
+        .orbit-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            transition: transform 1s ease-in-out;
+        }
+
+        @keyframes rotateUniverse {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .rotating {
+            animation: rotateUniverse 40s linear infinite !important;
+        }
+
+        .universe-container.active .orbit-container {
+            pointer-events: auto;
+        }
+
+        /* --- SVG LINES LAYER --- */
+        .connections-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .connector-line {
+            stroke: rgba(255, 255, 255, 0.2);
+            stroke-width: 1.5;
+            transition: opacity 0.5s ease;
+            opacity: 0;
+        }
+
+        /* --- BUBBLES --- */
+        .bubble {
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            position: absolute;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            font-weight: bold;
+            user-select: none;
+            overflow: hidden;
+            word-wrap: break-word;
+            line-height: 1.1;
+            padding: 5px;
+        }
+
+        /* The Center Hub */
+        .main-hub {
+            width: 160px;
+            height: 160px;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 50;
+            box-shadow: 0 0 30px rgba(108, 92, 231, 0.6);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.5s ease;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .main-hub:hover, .universe-container.active .main-hub {
+            background-image: url('https://media.licdn.com/dms/image/v2/D4D03AQF5Gmm4JVd_Vw/profile-displayphoto-scale_400_400/B4DZroOBWfG0Ag-/0/1764832583961?e=1772668800&v=beta&t=6M07s12zgPfxhHAkYdKTSfOBi_z2KdkOWIVadKmwW8w');
+            color: transparent;
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 50px rgba(108, 92, 231, 0.8), 0 0 20px white;
+            border: 3px solid white;
+        }
+
+        /* The Satellite Bubbles */
+        .satellite {
+            width: 130px; 
+            height: 130px;
+            background: linear-gradient(135deg, #00cec9, #81ecec);
+            color: #2d3436;
+            font-size: 0.85rem;
+            top: 50%;
+            left: 50%;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 10;
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease, background 0.3s ease;
+        }
+
+        .satellite-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.1s linear;
+        }
+
+        .counter-rotating {
+            animation: counterRotate 40s linear infinite;
+        }
+
+        @keyframes counterRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+
+        .satellite:hover {
+            box-shadow: 0 0 30px #ff4757, 0 0 60px rgba(255, 71, 87, 0.6);
+            background: #ff4757;
+            color: white;
+            z-index: 60;
+        }
+
+        .universe-container.active .connector-line {
+            opacity: 1;
+        }
+
+        .universe-container.active .satellite {
+            opacity: 1;
+        }
+
+        /* --- CONTROL BUTTON --- */
+        .rotation-toggle {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 60px;
+            height: 60px;
+            background: #6c5ce7;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 2000;
+            border: 2px solid white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.6);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .rotation-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(108, 92, 231, 0.8);
+        }
+
+        .toggle-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s linear;
+        }
+
+        .toggle-image.spinning {
+            animation: spinIcon 5s linear infinite;
+        }
+
+        @keyframes spinIcon {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            width: 90%;
+            max-width: 450px;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.8);
+            text-align: center;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(0, 206, 201, 0.3);
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            color: #00cec9;
+            font-size: 1.5rem;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .modal-body {
+            color: #d1d1e0;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+
+        /* Modal Footer Action Buttons */
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            border: none;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            background: #4a4a6a;
+            color: white;
+        }
+
+        .close-btn:hover {
+            background: #5a5a8a;
+        }
+
+        .play-btn {
+            background: #00cec9;
+            color: #1a1a2e;
+        }
+
+        .play-btn:hover {
+            background: #00e5e0;
+            box-shadow: 0 0 15px rgba(0, 206, 201, 0.5);
+        }
+
+        /* --- RESPONSIVE ADJUSTMENTS --- */
+        @media (max-width: 1024px) {
+            .main-hub { width: 140px; height: 140px; font-size: 1rem; }
+            .satellite { width: 110px; height: 110px; font-size: 0.8rem; }
+        }
+
+        @media (max-width: 768px) {
+            .main-hub { width: 130px; height: 130px; font-size: 0.95rem; }
+            .satellite { width: 95px; height: 95px; font-size: 0.7rem; }
+            .rotation-toggle { width: 55px; height: 55px; bottom: 20px; right: 20px; }
+        }
+
+        @media (max-width: 480px) {
+            .main-hub { width: 110px; height: 110px; font-size: 0.8rem; }
+            .satellite { width: 80px; height: 80px; font-size: 0.6rem; padding: 4px; }
+            .rotation-toggle { width: 50px; height: 50px; bottom: 15px; right: 15px; }
+            .modal-content { padding: 1.5rem; }
+            .btn { padding: 8px 18px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="space-bg"></div>
+
+    <div class="universe-container" id="universe">
+        <!-- Single Malombaverse Hub -->
+        <div class="bubble main-hub" onclick="toggleUniverse()">Malombaverse</div>
+
+        <div class="orbit-container" id="orbit">
+            <svg class="connections-layer" id="svgLayer"></svg>
+
+            <div class="bubble satellite" onclick="clickedBubble('Malomberadio')">
+                <div class="satellite-content">Malomberadio</div>
+            </div>
+            <div class="bubble satellite" onclick="clickedBubble('Malombereads')">
+                <div class="satellite-content">Malombereads</div>
+            </div>
+            <div class="bubble satellite" onclick="clickedBubble('Malombakodes')">
+                <div class="satellite-content">Malombakodes</div>
+            </div>
+            <div class="bubble satellite" onclick="clickedBubble('Dj Malman')">
+                <div class="satellite-content">Dj Malman</div>
+            </div>
+            <div class="bubble satellite" onclick="clickedBubble('Kev World Music')">
+                <div class="satellite-content">Kev World Music</div>
+            </div>
+            <div class="bubble satellite" onclick="clickedBubble('Kev World Movies')">
+                <div class="satellite-content">Kev World Movies</div>
+            </div>
+            <div class="bubble satellite" onclick="clickedBubble('The KWM Frequency')">
+                <div class="satellite-content">The KWM Frequency</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toggle Button fixed at Bottom Right -->
+    <div class="rotation-toggle" onclick="toggleRotation(event)" title="Toggle Rotation">
+        <img src="https://media.licdn.com/dms/image/v2/D4D03AQF5Gmm4JVd_Vw/profile-displayphoto-scale_400_400/B4DZroOBWfG0Ag-/0/1764832583961?e=1772668800&v=beta&t=6M07s12zgPfxhHAkYdKTSfOBi_z2KdkOWIVadKmwW8w" 
+             alt="Toggle Rotation" 
+             class="toggle-image spinning" 
+             id="toggleImg">
+    </div>
+
+    <div class="modal-overlay" id="infoModal" onclick="closeModal(event)">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modalTitle">Title</h2>
+            <div class="modal-body" id="modalBody">Description</div>
+            <div class="modal-footer">
+                <button class="btn close-btn" onclick="closeModal(event)">Close</button>
+                <button class="btn play-btn" onclick="playAction()">Play <span style="font-size: 1.2em;">▶</span></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isOpen = false;
+        let isRotating = true;
+
+        const bubbleContent = {
+            'Malomberadio': "Tune in to the rhythm of the verse. 24/7 hits, live DJ sets, and exclusive interviews straight from the source.",
+            'Malombereads': "Dive into a collection of curated articles, deep dives, and stories that matter. Expand your mind.",
+            'Malombakodes': "Behind the scenes of the digital frontier. Tutorials, snippets, and projects from the coding world.",
+            'Dj Malman': "The man behind the decks. Check out latest mixes, tour dates, and exclusive tracks.",
+            'Kev World Music': "Exploring global sounds. From afrobeat to jazz, discover new artists and hidden gems.",
+            'Kev World Movies': "Cinema reviews, recommendations, and discussions on the latest blockbusters and indie films.",
+            'The KWM Frequency': "The pulse of the Malombaverse. Broadcasted vibes, experimental soundscapes, and the pure essence of frequency exploration."
+        };
+
+        function toggleRotation(event) {
+            event.stopPropagation();
+            isRotating = !isRotating;
+            const orbit = document.getElementById('orbit');
+            const img = document.getElementById('toggleImg');
+            const contents = document.querySelectorAll('.satellite-content');
+
+            if (isRotating) {
+                img.classList.add('spinning');
+                if (isOpen) {
+                    orbit.classList.add('rotating');
+                    contents.forEach(c => c.classList.add('counter-rotating'));
+                }
+            } else {
+                img.classList.remove('spinning');
+                orbit.classList.remove('rotating');
+                contents.forEach(c => c.classList.remove('counter-rotating'));
+            }
+        }
+
+        function toggleUniverse() {
+            isOpen = !isOpen;
+            updateLayout();
+            
+            window.addEventListener('resize', () => {
+                if(isOpen) updateLayout();
+            });
+        }
+
+        function updateLayout() {
+            const container = document.getElementById('universe');
+            const orbit = document.getElementById('orbit');
+            const satellites = document.querySelectorAll('.satellite');
+            const contents = document.querySelectorAll('.satellite-content');
+            const svgLayer = document.getElementById('svgLayer');
+            
+            const rect = container.getBoundingClientRect();
+            
+            // To keep rotation within bounds: 
+            // Radius must be (min_dimension / 2) - bubble_size
+            const isMobile = window.innerWidth <= 768;
+            const bubbleSize = isMobile ? 95 : 130;
+            const padding = 20; 
+            
+            // Calculate a safe radius that accounts for the size of the bubbles 
+            // so they don't clip off the edges.
+            const minDim = Math.min(rect.width, rect.height);
+            const radius = (minDim / 2) - (bubbleSize / 2) - padding;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            if (isOpen) {
+                container.classList.add('active');
+                if (isRotating) {
+                    orbit.classList.add('rotating');
+                    contents.forEach(c => c.classList.add('counter-rotating'));
+                }
+                
+                svgLayer.innerHTML = '';
+                const total = satellites.length;
+
+                satellites.forEach((sat, index) => {
+                    const angle = (index * (360 / total)) * (Math.PI / 180); 
+                    const x = radius * Math.cos(angle);
+                    const y = radius * Math.sin(angle);
+
+                    sat.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1)`;
+                    sat.style.opacity = '1';
+
+                    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line.setAttribute('x1', centerX);
+                    line.setAttribute('y1', centerY);
+                    line.setAttribute('x2', centerX + x);
+                    line.setAttribute('y2', centerY + y);
+                    line.classList.add('connector-line');
+                    svgLayer.appendChild(line);
+                });
+
+            } else {
+                container.classList.remove('active');
+                orbit.classList.remove('rotating');
+                contents.forEach(c => c.classList.remove('counter-rotating'));
+
+                satellites.forEach(sat => {
+                    sat.style.transform = `translate(-50%, -50%) scale(0)`;
+                    sat.style.opacity = '0';
+                });
+                setTimeout(() => { if(!isOpen) svgLayer.innerHTML = ''; }, 600);
+            }
+        }
+
+        function clickedBubble(name) {
+            document.getElementById('modalTitle').textContent = name;
+            document.getElementById('modalBody').textContent = bubbleContent[name];
+            document.getElementById('infoModal').classList.add('open');
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.id === 'infoModal' || event.target.closest('.close-btn')) {
+                document.getElementById('infoModal').classList.remove('open');
+            }
+        }
+
+        function playAction() {
+            const activeTitle = document.getElementById('modalTitle').textContent;
+            console.log(`Starting play sequence for: ${activeTitle}`);
+            document.getElementById('infoModal').classList.remove('open');
+        }
+    </script>
+</body>
+</html>

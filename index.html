@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>The Malombaverse</title>
     <style>
         /* --- RESET & BASIC SETUP --- */
@@ -34,7 +34,6 @@
             height: 100%;
             z-index: 0;
             background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
-            overflow: hidden;
         }
 
         .space-bg::after {
@@ -64,8 +63,8 @@
         /* --- CONTAINER --- */
         .universe-container {
             position: relative;
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -132,7 +131,8 @@
             overflow: hidden;
             word-wrap: break-word;
             line-height: 1.1;
-            padding: 5px;
+            padding: 10px;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
         /* The Center Hub */
@@ -143,12 +143,11 @@
             font-size: 1.1rem;
             text-transform: uppercase;
             letter-spacing: 1px;
-            z-index: 50;
+            z-index: 100;
             box-shadow: 0 0 30px rgba(108, 92, 231, 0.6);
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            transition: all 0.5s ease;
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -157,7 +156,7 @@
         .main-hub:hover, .universe-container.active .main-hub {
             background-image: url('https://media.licdn.com/dms/image/v2/D4D03AQF5Gmm4JVd_Vw/profile-displayphoto-scale_400_400/B4DZroOBWfG0Ag-/0/1764832583961?e=1772668800&v=beta&t=6M07s12zgPfxhHAkYdKTSfOBi_z2KdkOWIVadKmwW8w');
             color: transparent;
-            transform: translate(-50%, -50%) scale(1.1);
+            transform: translate(-50%, -50%) scale(1.05);
             box-shadow: 0 0 50px rgba(108, 92, 231, 0.8), 0 0 20px white;
             border: 3px solid white;
         }
@@ -174,7 +173,6 @@
             opacity: 0;
             transform: translate(-50%, -50%) scale(0);
             z-index: 10;
-            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease, background 0.3s ease;
         }
 
         .satellite-content {
@@ -183,7 +181,6 @@
             align-items: center;
             width: 100%;
             height: 100%;
-            transition: transform 0.1s linear;
         }
 
         .counter-rotating {
@@ -206,10 +203,6 @@
             opacity: 1;
         }
 
-        .universe-container.active .satellite {
-            opacity: 1;
-        }
-
         /* --- CONTROL BUTTON --- */
         .rotation-toggle {
             position: fixed;
@@ -228,11 +221,6 @@
             box-shadow: 0 0 15px rgba(0,0,0,0.6);
             transition: all 0.3s ease;
             overflow: hidden;
-        }
-
-        .rotation-toggle:hover {
-            transform: scale(1.1);
-            box-shadow: 0 0 20px rgba(108, 92, 231, 0.8);
         }
 
         .toggle-image {
@@ -262,7 +250,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 1000;
+            z-index: 3000;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease;
@@ -287,10 +275,6 @@
             border: 1px solid rgba(0, 206, 201, 0.3);
         }
 
-        .modal-overlay.open .modal-content {
-            transform: translateY(0);
-        }
-
         .modal-title {
             color: #00cec9;
             font-size: 1.5rem;
@@ -305,7 +289,6 @@
             font-size: 1rem;
         }
 
-        /* Modal Footer Action Buttons */
         .modal-footer {
             display: flex;
             justify-content: space-between;
@@ -326,30 +309,8 @@
             gap: 8px;
         }
 
-        .close-btn {
-            background: #4a4a6a;
-            color: white;
-        }
-
-        .close-btn:hover {
-            background: #5a5a8a;
-        }
-
-        .play-btn {
-            background: #00cec9;
-            color: #1a1a2e;
-        }
-
-        .play-btn:hover {
-            background: #00e5e0;
-            box-shadow: 0 0 15px rgba(0, 206, 201, 0.5);
-        }
-
-        /* --- RESPONSIVE ADJUSTMENTS --- */
-        @media (max-width: 1024px) {
-            .main-hub { width: 140px; height: 140px; font-size: 1rem; }
-            .satellite { width: 110px; height: 110px; font-size: 0.8rem; }
-        }
+        .close-btn { background: #4a4a6a; color: white; }
+        .play-btn { background: #00cec9; color: #1a1a2e; }
 
         @media (max-width: 768px) {
             .main-hub { width: 130px; height: 130px; font-size: 0.95rem; }
@@ -359,8 +320,7 @@
 
         @media (max-width: 480px) {
             .main-hub { width: 110px; height: 110px; font-size: 0.8rem; }
-            .satellite { width: 80px; height: 80px; font-size: 0.6rem; padding: 4px; }
-            .rotation-toggle { width: 50px; height: 50px; bottom: 15px; right: 15px; }
+            .satellite { width: 85px; height: 85px; font-size: 0.6rem; }
             .modal-content { padding: 1.5rem; }
             .btn { padding: 8px 18px; font-size: 0.8rem; }
         }
@@ -372,7 +332,7 @@
 
     <div class="universe-container" id="universe">
         <!-- Single Malombaverse Hub -->
-        <div class="bubble main-hub" onclick="toggleUniverse()">Malombaverse</div>
+        <div class="bubble main-hub" id="mainHub" onclick="toggleUniverse()">Malombaverse</div>
 
         <div class="orbit-container" id="orbit">
             <svg class="connections-layer" id="svgLayer"></svg>
@@ -402,7 +362,7 @@
     </div>
 
     <!-- Toggle Button fixed at Bottom Right -->
-    <div class="rotation-toggle" onclick="toggleRotation(event)" title="Toggle Rotation">
+    <div class="rotation-toggle" id="rotationToggle" onclick="toggleRotation(event)" title="Toggle Rotation">
         <img src="https://media.licdn.com/dms/image/v2/D4D03AQF5Gmm4JVd_Vw/profile-displayphoto-scale_400_400/B4DZroOBWfG0Ag-/0/1764832583961?e=1772668800&v=beta&t=6M07s12zgPfxhHAkYdKTSfOBi_z2KdkOWIVadKmwW8w" 
              alt="Toggle Rotation" 
              class="toggle-image spinning" 
@@ -415,7 +375,7 @@
             <div class="modal-body" id="modalBody">Description</div>
             <div class="modal-footer">
                 <button class="btn close-btn" onclick="closeModal(event)">Close</button>
-                <button class="btn play-btn" onclick="playAction()">Play <span style="font-size: 1.2em;">▶</span></button>
+                <button class="btn play-btn" onclick="playAction()">Play <span>▶</span></button>
             </div>
         </div>
     </div>
@@ -457,10 +417,7 @@
         function toggleUniverse() {
             isOpen = !isOpen;
             updateLayout();
-            
-            window.addEventListener('resize', () => {
-                if(isOpen) updateLayout();
-            });
+            window.addEventListener('resize', updateLayout);
         }
 
         function updateLayout() {
@@ -471,16 +428,15 @@
             const svgLayer = document.getElementById('svgLayer');
             
             const rect = container.getBoundingClientRect();
-            
-            // To keep rotation within bounds: 
-            // Radius must be (min_dimension / 2) - bubble_size
             const isMobile = window.innerWidth <= 768;
             const bubbleSize = isMobile ? 95 : 130;
-            const padding = 20; 
             
-            // Calculate a safe radius that accounts for the size of the bubbles 
-            // so they don't clip off the edges.
+            // Adjust padding based on screen size to ensure no overflow
+            const padding = isMobile ? 10 : 30; 
+            
+            // Limit dimension to ensure the rotation fits within the viewport
             const minDim = Math.min(rect.width, rect.height);
+            // Safe radius calculation: half of the smallest screen side minus half bubble size and safety padding
             const radius = (minDim / 2) - (bubbleSize / 2) - padding;
             
             const centerX = rect.width / 2;
@@ -543,6 +499,8 @@
             console.log(`Starting play sequence for: ${activeTitle}`);
             document.getElementById('infoModal').classList.remove('open');
         }
+
+        window.onload = updateLayout;
     </script>
 </body>
 </html>

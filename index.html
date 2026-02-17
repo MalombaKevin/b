@@ -135,29 +135,86 @@
             transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        /* The Center Hub */
-        .main-hub {
-            width: 160px;
-            height: 160px;
-            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            z-index: 100;
-            box-shadow: 0 0 30px rgba(108, 92, 231, 0.6);
+        /* --- THE CENTER HUB (GLASSMORPHISM + GLOW) --- */
+        .hub-wrapper {
+            position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .main-hub {
+            width: 160px;
+            height: 160px;
+            position: relative;
             background-size: cover;
             background-position: center;
-            background-repeat: no-repeat;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.1);
+            animation: orangeRedGlow 3s ease-in-out infinite;
+            top: auto;
+            left: auto;
+            transform: none;
+            /* Default closed image */
+            background-image: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)), url('https://pbs.twimg.com/profile_images/1836455390814539776/jObGDNw-_400x400.jpg');
+        }
+
+        /* Switch image when universe is active (opened) */
+        .universe-container.active .main-hub {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)), url('https://media.licdn.com/dms/image/v2/D4D03AQF5Gmm4JVd_Vw/profile-displayphoto-scale_400_400/B4DZroOBWfG0Ag-/0/1764832583961?e=1772668800&v=beta&t=6M07s12zgPfxhHAkYdKTSfOBi_z2KdkOWIVadKmwW8w');
+        }
+
+        .hub-label {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            text-shadow: 0 2px 10px rgba(255, 69, 0, 0.5);
+            pointer-events: none;
+            min-height: 1.2em;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Cursor effect for typing */
+        .hub-label::after {
+            content: '|';
+            margin-left: 2px;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .hub-label.hidden {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        @keyframes orangeRedGlow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(255, 69, 0, 0.4), 0 0 40px rgba(255, 0, 0, 0.2), inset 0 0 10px rgba(255, 255, 255, 0.1);
+                border-color: rgba(255, 255, 255, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 35px rgba(255, 69, 0, 0.8), 0 0 60px rgba(255, 0, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.2);
+                border-color: rgba(255, 69, 0, 0.6);
+            }
         }
 
         .main-hub:hover, .universe-container.active .main-hub {
-            background-image: url('https://media.licdn.com/dms/image/v2/D4D03AQF5Gmm4JVd_Vw/profile-displayphoto-scale_400_400/B4DZroOBWfG0Ag-/0/1764832583961?e=1772668800&v=beta&t=6M07s12zgPfxhHAkYdKTSfOBi_z2KdkOWIVadKmwW8w');
-            color: transparent;
-            transform: translate(-50%, -50%) scale(1.05);
-            box-shadow: 0 0 50px rgba(108, 92, 231, 0.8), 0 0 20px white;
+            transform: scale(1.05);
+            animation: orangeRedGlow 1.5s ease-in-out infinite; 
             border: 3px solid white;
         }
 
@@ -313,13 +370,15 @@
         .play-btn { background: #00cec9; color: #1a1a2e; }
 
         @media (max-width: 768px) {
-            .main-hub { width: 130px; height: 130px; font-size: 0.95rem; }
+            .main-hub { width: 130px; height: 130px; }
+            .hub-label { font-size: 0.95rem; }
             .satellite { width: 95px; height: 95px; font-size: 0.7rem; }
             .rotation-toggle { width: 55px; height: 55px; bottom: 20px; right: 20px; }
         }
 
         @media (max-width: 480px) {
-            .main-hub { width: 110px; height: 110px; font-size: 0.8rem; }
+            .main-hub { width: 110px; height: 110px; }
+            .hub-label { font-size: 0.8rem; }
             .satellite { width: 85px; height: 85px; font-size: 0.6rem; }
             .modal-content { padding: 1.5rem; }
             .btn { padding: 8px 18px; font-size: 0.8rem; }
@@ -331,8 +390,11 @@
     <div class="space-bg"></div>
 
     <div class="universe-container" id="universe">
-        <!-- Single Malombaverse Hub -->
-        <div class="bubble main-hub" id="mainHub" onclick="toggleUniverse()">Malombaverse</div>
+        <!-- Wrapper to handle image bubble and text below -->
+        <div class="hub-wrapper">
+            <div class="bubble main-hub" id="mainHub" onclick="toggleUniverse()"></div>
+            <div class="hub-label" id="hubLabel"></div>
+        </div>
 
         <div class="orbit-container" id="orbit">
             <svg class="connections-layer" id="svgLayer"></svg>
@@ -394,6 +456,37 @@
             'The KWM Frequency': "The pulse of the Malombaverse. Broadcasted vibes, experimental soundscapes, and the pure essence of frequency exploration."
         };
 
+        // --- TYPEWRITER LOGIC ---
+        const labelText = "Malombaverse";
+        let labelIndex = 0;
+        let isDeleting = false;
+        let typeSpeed = 200;
+
+        function typeLoop() {
+            const labelEl = document.getElementById('hubLabel');
+            if (!labelEl) return;
+
+            if (isDeleting) {
+                labelIndex--;
+                typeSpeed = 100;
+            } else {
+                labelIndex++;
+                typeSpeed = 200;
+            }
+
+            labelEl.textContent = labelText.substring(0, labelIndex);
+
+            if (!isDeleting && labelIndex === labelText.length) {
+                isDeleting = true;
+                typeSpeed = 2000; // Pause at end
+            } else if (isDeleting && labelIndex === 0) {
+                isDeleting = false;
+                typeSpeed = 500; // Pause at start
+            }
+
+            setTimeout(typeLoop, typeSpeed);
+        }
+
         function toggleRotation(event) {
             event.stopPropagation();
             isRotating = !isRotating;
@@ -426,17 +519,14 @@
             const satellites = document.querySelectorAll('.satellite');
             const contents = document.querySelectorAll('.satellite-content');
             const svgLayer = document.getElementById('svgLayer');
+            const hubLabel = document.getElementById('hubLabel');
             
             const rect = container.getBoundingClientRect();
             const isMobile = window.innerWidth <= 768;
             const bubbleSize = isMobile ? 95 : 130;
             
-            // Adjust padding based on screen size to ensure no overflow
             const padding = isMobile ? 10 : 30; 
-            
-            // Limit dimension to ensure the rotation fits within the viewport
             const minDim = Math.min(rect.width, rect.height);
-            // Safe radius calculation: half of the smallest screen side minus half bubble size and safety padding
             const radius = (minDim / 2) - (bubbleSize / 2) - padding;
             
             const centerX = rect.width / 2;
@@ -444,6 +534,7 @@
 
             if (isOpen) {
                 container.classList.add('active');
+                hubLabel.classList.add('hidden'); // Hide the label when open
                 if (isRotating) {
                     orbit.classList.add('rotating');
                     contents.forEach(c => c.classList.add('counter-rotating'));
@@ -471,6 +562,7 @@
 
             } else {
                 container.classList.remove('active');
+                hubLabel.classList.remove('hidden'); // Show the label when closed
                 orbit.classList.remove('rotating');
                 contents.forEach(c => c.classList.remove('counter-rotating'));
 
@@ -500,7 +592,10 @@
             document.getElementById('infoModal').classList.remove('open');
         }
 
-        window.onload = updateLayout;
+        window.onload = () => {
+            updateLayout();
+            typeLoop(); // Start the typewriter loop
+        };
     </script>
 </body>
 </html>
